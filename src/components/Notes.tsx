@@ -4,11 +4,12 @@ import type { Note } from "../App";
 interface Props {
   notes: Note[];
   setNotes: (n: Note[]) => void;
+  dark: boolean;
 }
 
 const COLORS = ["#fecaca", "#e9d5ff", "#bbf7d0", "#fde68a", "#bfdbfe"];
 
-export default function Notes({ notes, setNotes }: Props) {
+export default function Notes({ notes, setNotes, dark }: Props) {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
@@ -61,10 +62,20 @@ export default function Notes({ notes, setNotes }: Props) {
     setContent(note.content);
   };
 
+  const card = dark ? "#1a1a1a" : "#ffffff";
+  const border = dark ? "#2a2a2a" : "#f3f4f6";
+  const title2 = dark ? "#ffffff" : "#1f2937";
+  const sub = dark ? "#666" : "#6b7280";
+
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-extrabold text-gray-800">📝 Notes</h2>
+        <h2
+          className="text-xl md:text-2xl font-extrabold"
+          style={{ color: title2 }}
+        >
+          📝 Notes
+        </h2>
         <button
           onClick={newNote}
           className="text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all"
@@ -74,9 +85,16 @@ export default function Notes({ notes, setNotes }: Props) {
         </button>
       </div>
 
-      {/* Notes Grid */}
+      {notes.length === 0 && !selectedId && (
+        <div className="text-center py-16">
+          <p className="text-sm" style={{ color: sub }}>
+            Belum ada notes. Buat yang pertama! 📝
+          </p>
+        </div>
+      )}
+
       {notes.length > 0 && !selectedId && (
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
           {notes.map((note) => (
             <div
               key={note.id}
@@ -107,12 +125,14 @@ export default function Notes({ notes, setNotes }: Props) {
         </div>
       )}
 
-      {/* Editor */}
       {selectedId && selected && (
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div
+          className="rounded-2xl shadow-sm border overflow-hidden"
+          style={{ background: card, borderColor: border }}
+        >
           <div
-            className="flex items-center justify-between px-5 py-3 border-b border-gray-100"
-            style={{ background: selected.color }}
+            className="flex items-center justify-between px-5 py-3 border-b"
+            style={{ background: selected.color, borderColor: border }}
           >
             <input
               className="bg-transparent text-lg font-extrabold text-gray-700 outline-none placeholder:text-gray-400 flex-1"
@@ -132,21 +152,13 @@ export default function Notes({ notes, setNotes }: Props) {
             </button>
           </div>
           <textarea
-            className="w-full p-5 text-sm text-gray-600 outline-none resize-none leading-relaxed"
-            style={{ minHeight: "400px" }}
+            className="w-full p-5 text-sm outline-none resize-none leading-relaxed"
+            style={{ minHeight: "400px", background: card, color: title2 }}
             placeholder="Tulis sesuatu..."
             value={content}
             onChange={(e) => setContent(e.target.value)}
             onBlur={saveNote}
           />
-        </div>
-      )}
-
-      {notes.length === 0 && (
-        <div className="text-center py-16">
-          <p className="text-gray-300 text-sm">
-            Belum ada notes. Buat yang pertama! 📝
-          </p>
         </div>
       )}
     </div>

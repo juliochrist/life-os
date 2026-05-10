@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Sidebar from "./components/Sidebar";
 import Finance from "./components/Finance";
 import TodoList from "./components/TodoList";
@@ -32,10 +32,35 @@ export interface Note {
 
 function App() {
   const [activePage, setActivePage] = useState<Page>("dashboard");
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [todos, setTodos] = useState<Todo[]>([]);
-  const [notes, setNotes] = useState<Note[]>([]);
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(() => {
+    return localStorage.getItem("dark") === "true";
+  });
+  const [transactions, setTransactions] = useState<Transaction[]>(() => {
+    const saved = localStorage.getItem("transactions");
+    return saved ? JSON.parse(saved) : [];
+  });
+  const [todos, setTodos] = useState<Todo[]>(() => {
+    const saved = localStorage.getItem("toods");
+    return saved ? JSON.parse(saved) : [];
+  });
+  const [notes, setNotes] = useState<Note[]>(() => {
+    const saved = localStorage.getItem("notes");
+    return saved ? JSON.parse(saved) : [];
+  });
+
+  // Auto save ke localStorage setiap ada perubahan
+  useEffect(() => {
+    localStorage.setItem("transactions", JSON.stringify(transactions));
+  }, [transactions]);
+  useEffect(() => {
+    localStorage.setItem("todos", JSON.stringify(todos));
+  }, [todos]);
+  useEffect(() => {
+    localStorage.setItem("notes", JSON.stringify(notes));
+  }, [notes]);
+  useEffect(() => {
+    localStorage.setItem("dark", JSON.stringify(dark));
+  }, [dark]);
 
   const bg = dark ? "#0f0f0f" : "#f8f7ff";
   const bottomNavBg = dark ? "#1a1a1a" : "#ffffff";
@@ -44,9 +69,8 @@ function App() {
   return (
     <div
       className="flex h-screen overflow-hidden"
-      style={{ fontFamily: " 'Plus Jakarta Sans', sans-serif", background: bg }}
+      style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", background: bg }}
     >
-      {/* Sidebar Desktop */}
       <div className="hidden md:block">
         <Sidebar
           activePage={activePage}
@@ -56,9 +80,8 @@ function App() {
         />
       </div>
 
-      {/* Main */}
       <main
-        className="flex-1 overflow-y-auto p-4 md:p-8 md:pb-8"
+        className="flex-1 overflow-y-auto p-4 md:p-8 pb-24 md-pb-8"
         style={{ background: bg }}
       >
         {activePage === "dashboard" && (
@@ -86,13 +109,13 @@ function App() {
 
       {/* Bottom Nav Mobile */}
       <div
-        className="fixed bottom-0 left-0 right-0 flex md:hidden z-50 border-t"
+        className="fixed bottom-0 left-0 right-0 flex md:hidden z-50 broder-t"
         style={{ background: bottomNavBg, borderColor: bottomNavBorder }}
       >
         {[
-          { id: "dashboard", label: "Home", icon: "🏡" },
+          { id: "dashboard", label: "Home", icon: "🏠" },
           { id: "finance", label: "Keuangan", icon: "💰" },
-          { id: "todos", label: "To Do", icon: "✅" },
+          { id: "todo", label: "To Do", icon: "✅" },
           { id: "notes", label: "Notes", icon: "📝" },
         ].map((item) => (
           <button
@@ -108,8 +131,6 @@ function App() {
             <span>{item.label}</span>
           </button>
         ))}
-
-        {/* Dark mode toggle mobile */}
         <button
           onClick={() => setDark(!dark)}
           className="flex-1 flex flex-col items-center py-3 gap-1 text-xs font-semibold transition-all"

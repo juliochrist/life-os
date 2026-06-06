@@ -1,5 +1,7 @@
 import { useState } from "react";
 import type { Transaction } from "../App";
+import { smartGradient, theme } from "../theme";
+import { categorizeTransaction } from "../utils/insights";
 
 interface Props {
   transactions: Transaction[];
@@ -43,6 +45,7 @@ export default function Finance({
     .filter((t) => t.type === "expense")
     .reduce((a, b) => a + b.amount, 0);
   const balance = totalIncome - totalExpense;
+  const expenseRatio = totalIncome > 0 ? Math.round((totalExpense / totalIncome) * 100) : 0;
 
   const addTransaction = () => {
     if (!label || !amount) return;
@@ -69,22 +72,33 @@ export default function Finance({
       maximumFractionDigits: 0,
     });
 
-  const card = dark ? "#1a1a1a" : "#ffffff";
-  const border = dark ? "#2a2a2a" : "#f3f4f6";
-  const title = dark ? "#ffffff" : "#1f2937";
-  const sub = dark ? "#666" : "#6b7280";
-  const input = dark ? "#2a2a2a" : "#f9fafb";
-  const inputBorder = dark ? "#3a3a3a" : "#e5e7eb";
-  const inputText = dark ? "#ffffff" : "#374151";
+  const card = dark ? theme.surfaceDark : theme.surfaceLight;
+  const border = dark ? theme.borderDark : theme.borderLight;
+  const title = dark ? "#f8fffd" : theme.ink;
+  const sub = dark ? "#91aaa6" : theme.muted;
+  const input = dark ? "#142925" : "#f8fbfa";
+  const inputBorder = dark ? theme.borderDark : theme.borderLight;
+  const inputText = dark ? "#ffffff" : "#334155";
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
-      <h2
-        className="text-xl md:text-2xl font-extrabold"
-        style={{ color: title }}
-      >
-        💰 Financial
-      </h2>
+    <div className="max-w-4xl mx-auto space-y-5">
+      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3">
+        <div>
+          <h2 className="text-xl md:text-2xl font-extrabold" style={{ color: title }}>
+            Financial
+          </h2>
+          <p className="text-sm mt-1" style={{ color: sub }}>
+            Track income, expenses, and smart category signals.
+          </p>
+        </div>
+        <div
+          className="rounded-lg px-4 py-3 text-white"
+          style={{ background: smartGradient }}
+        >
+          <p className="text-xs text-white/70">Expense ratio</p>
+          <p className="text-lg font-extrabold">{expenseRatio}%</p>
+        </div>
+      </div>
 
       {/* Month Selector */}
       <div className="flex gap-2 flex-wrap">
@@ -92,11 +106,11 @@ export default function Finance({
           <button
             key={i}
             onClick={() => setMonth(i)}
-            className="px-3 py-1 rounded-full text-xs font-semibold transition-all"
+            className="px-3 py-1 rounded-lg text-xs font-semibold transition-all"
             style={
               month === i
                 ? {
-                    background: "linear-gradient(135deg, #6c63ff, #4f46e5)",
+                    background: smartGradient,
                     color: "#fff",
                   }
                 : {
@@ -117,22 +131,22 @@ export default function Finance({
           {
             label: "Pemasukan",
             value: fmt(totalIncome),
-            gradient: "linear-gradient(135deg, #f87171, #ef4444)",
+            gradient: "linear-gradient(135deg, #0f766e, #14b8a6)",
           },
           {
             label: "Pengeluaran",
             value: fmt(totalExpense),
-            gradient: "linear-gradient(135deg, #fb923c, #f97316)",
+            gradient: "linear-gradient(135deg, #f97316, #f59e0b)",
           },
           {
             label: "Saldo",
             value: fmt(balance),
-            gradient: "linear-gradient(135deg, #34d399, #10b981)",
+            gradient: "linear-gradient(135deg, #2563eb, #0ea5e9)",
           },
         ].map((c, i) => (
           <div
             key={i}
-            className="rounded-2xl p-4 text-white shadow-lg"
+            className="rounded-lg p-4 text-white shadow-lg"
             style={{ background: c.gradient }}
           >
             <p className="text-xs opacity-70 mb-1">{c.label}</p>
@@ -143,14 +157,14 @@ export default function Finance({
 
       {/* Form */}
       <div
-        className="rounded-2xl p-5 shadow-sm border space-y-3"
+        className="rounded-lg p-5 shadow-sm border space-y-3"
         style={{ background: card, borderColor: border }}
       >
         <p className="text-sm font-bold" style={{ color: title }}>
           Tambah Transaksi
         </p>
         <input
-          className="w-full rounded-xl px-4 py-2.5 text-sm outline-none"
+          className="w-full rounded-lg px-4 py-2.5 text-sm outline-none"
           style={{
             background: input,
             border: `1px solid ${inputBorder}`,
@@ -162,7 +176,7 @@ export default function Finance({
         />
         <div className="flex flex-wrap gap-2">
           <input
-            className="flex-1 min-w-0 rounded-xl px-4 py-2.5 text-sm outline-none"
+            className="flex-1 min-w-0 rounded-lg px-4 py-2.5 text-sm outline-none"
             style={{
               background: input,
               border: `1px solid ${inputBorder}`,
@@ -175,7 +189,7 @@ export default function Finance({
           />
           <input
             type="date"
-            className="rounded-xl px-3 py-2.5 text-sm outline-none"
+            className="rounded-lg px-3 py-2.5 text-sm outline-none"
             style={{
               background: input,
               border: `1px solid ${inputBorder}`,
@@ -185,7 +199,7 @@ export default function Finance({
             onChange={(e) => setDate(e.target.value)}
           />
           <select
-            className="rounded-xl px-3 py-2.5 text-sm outline-none"
+            className="rounded-lg px-3 py-2.5 text-sm outline-none"
             style={{
               background: input,
               border: `1px solid ${inputBorder}`,
@@ -199,8 +213,8 @@ export default function Finance({
           </select>
           <button
             onClick={addTransaction}
-            className="text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all w-full md:w-auto"
-            style={{ background: "linear-gradient(135deg, #6c63ff, #4f46e5)" }}
+            className="text-white px-5 py-2.5 rounded-lg text-sm font-bold shadow-md hover:opacity-90 transition-all w-full md:w-auto"
+            style={{ background: smartGradient }}
           >
             + Tambah
           </button>
@@ -217,7 +231,7 @@ export default function Finance({
         {filtered.map((t) => (
           <div
             key={t.id}
-            className="flex items-center justify-between rounded-xl px-5 py-3.5 border shadow-sm group"
+            className="flex items-center justify-between rounded-lg px-5 py-3.5 border shadow-sm group"
             style={{ background: card, borderColor: border }}
           >
             <div>
@@ -225,12 +239,12 @@ export default function Finance({
                 {t.label}
               </p>
               <p className="text-xs" style={{ color: sub }}>
-                {new Date(t.date).toLocaleDateString("id-ID")}
+                {new Date(t.date).toLocaleDateString("id-ID")} · {categorizeTransaction(t.label)}
               </p>
             </div>
             <div className="flex items-center gap-4">
               <p
-                className={`text-sm font-bold ${t.type === "income" ? "text-emerald-500" : "text-red-400"}`}
+                className={`text-sm font-bold ${t.type === "income" ? "text-teal-600" : "text-orange-500"}`}
               >
                 {t.type === "income" ? "+" : "-"}
                 {fmt(t.amount)}

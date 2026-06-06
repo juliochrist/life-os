@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Note } from "../App";
+import { smartGradient, theme } from "../theme";
 
 interface Props {
   notes: Note[];
@@ -7,7 +8,7 @@ interface Props {
   dark: boolean;
 }
 
-const COLORS = ["#fecaca", "#e9d5ff", "#bbf7d0", "#fde68a", "#bfdbfe"];
+const COLORS = ["#ccfbf1", "#dbeafe", "#fef3c7", "#dcfce7", "#f1f5f9"];
 
 export default function Notes({ notes, setNotes, dark }: Props) {
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -29,6 +30,20 @@ export default function Notes({ notes, setNotes, dark }: Props) {
     setSelectedId(note.id);
     setTitle(note.title);
     setContent(note.content);
+  };
+
+  const newTemplateNote = (templateTitle: string, templateContent: string) => {
+    const id = notes.reduce((max, note) => Math.max(max, note.id), 0) + 1;
+    const color = COLORS[id % COLORS.length];
+    const note: Note = {
+      id,
+      title: templateTitle,
+      content: templateContent,
+      color,
+      updatedAt: new Date().toISOString(),
+    };
+    setNotes([note, ...notes]);
+    selectNote(note);
   };
 
   const saveNote = () => {
@@ -62,33 +77,60 @@ export default function Notes({ notes, setNotes, dark }: Props) {
     setContent(note.content);
   };
 
-  const card = dark ? "#1a1a1a" : "#ffffff";
-  const border = dark ? "#2a2a2a" : "#f3f4f6";
-  const title2 = dark ? "#ffffff" : "#1f2937";
-  const sub = dark ? "#666" : "#6b7280";
+  const card = dark ? theme.surfaceDark : theme.surfaceLight;
+  const border = dark ? theme.borderDark : theme.borderLight;
+  const title2 = dark ? "#f8fffd" : theme.ink;
+  const sub = dark ? "#91aaa6" : theme.muted;
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="max-w-4xl mx-auto space-y-5">
       <div className="flex items-center justify-between">
         <h2
           className="text-xl md:text-2xl font-extrabold"
           style={{ color: title2 }}
         >
-          📝 Notes
+          Notes
         </h2>
         <button
           onClick={newNote}
-          className="text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all"
-          style={{ background: "linear-gradient(135deg, #6c63ff, #4f46e5)" }}
+          className="text-white px-5 py-2.5 rounded-lg text-sm font-bold shadow-md hover:opacity-90 transition-all"
+          style={{ background: smartGradient }}
         >
           + Note Baru
         </button>
       </div>
 
+      {!selectedId && (
+        <div
+          className="rounded-lg border p-4"
+          style={{ background: card, borderColor: border }}
+        >
+          <p className="text-xs font-bold uppercase tracking-widest mb-3" style={{ color: sub }}>
+            Quick Capture
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+            {[
+              ["Daily Review", "Win:\n\nProblem:\n\nNext action:"],
+              ["Money Lesson", "What happened:\n\nWhy:\n\nRule for next time:"],
+              ["Idea", "Idea:\n\nWhy it matters:\n\nFirst experiment:"],
+            ].map(([templateTitle, templateContent]) => (
+              <button
+                key={templateTitle}
+                onClick={() => newTemplateNote(templateTitle, templateContent)}
+                className="rounded-lg border px-3 py-3 text-left text-sm font-semibold"
+                style={{ borderColor: border, color: title2 }}
+              >
+                {templateTitle}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {notes.length === 0 && !selectedId && (
         <div className="text-center py-16">
           <p className="text-sm" style={{ color: sub }}>
-            Belum ada notes. Buat yang pertama! 📝
+            Belum ada notes. Buat yang pertama.
           </p>
         </div>
       )}
@@ -99,7 +141,7 @@ export default function Notes({ notes, setNotes, dark }: Props) {
             <div
               key={note.id}
               onClick={() => selectNote(note)}
-              className="rounded-2xl p-5 cursor-pointer group relative shadow-sm hover:shadow-md transition-all"
+              className="rounded-lg p-5 cursor-pointer group relative shadow-sm hover:shadow-md transition-all"
               style={{ background: note.color }}
             >
               <button
@@ -127,7 +169,7 @@ export default function Notes({ notes, setNotes, dark }: Props) {
 
       {selectedId && selected && (
         <div
-          className="rounded-2xl shadow-sm border overflow-hidden"
+          className="rounded-lg shadow-sm border overflow-hidden"
           style={{ background: card, borderColor: border }}
         >
           <div
